@@ -1,6 +1,6 @@
 Package: com.naiwa.seamlesszoom4k60
 Name: SeamlessZoom4K60
-Version: 0.3.0
+Version: 0.3.1
 Architecture: iphoneos-arm64
 Description: Experimental: unlock 4K60 multi-lens seamless zoom on iPhone 14 Pro
 Maintainer: naiwa

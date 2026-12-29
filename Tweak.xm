@@ -2,50 +2,6 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
-// Experimental tweak: force virtual multi-camera device availability
-// and log format capabilities for diagnosis.
-
-%hook AVCaptureDevice
-
-// Report virtual device support regardless of format restrictions
-- (BOOL)isVirtualDevice {
-    BOOL orig = %orig;
-    NSLog(@"[SZ4K60] isVirtualDevice %@ -> %d", self.deviceType, orig);
-    return orig;
-}
-
-%end
-
-%hook AVCaptureDeviceFormat
-
-- (float)videoMaxZoomFactor {
-    float orig = %orig;
-    NSLog(@"[SZ4K60] videoMaxZoomFactor=%f", orig);
-    return orig;
-}
-
-%end
-
-static NSMutableString *gLog;
-static void SZLog(NSString *msg) {
-    if (!gLog) gLog = [NSMutableString string];
-    [gLog appendFormat:@"%@\n", msg];
-    NSArray *paths = @[@"/var/mobile/Media/SZ4K60.log",
-                       [NSHomeDirectory() stringByAppendingPathComponent:@"Documents/SZ4K60.log"],
-                       @"/var/mobile/Documents/SZ4K60.log"];
-    for (NSString *path in paths) {
-    NSFileHandle *fh = [NSFileHandle fileHandleForWritingAtPath:path];
-    if (!fh) {
-        [[NSFileManager defaultManager] createFileAtPath:path contents:nil attributes:nil];
-        fh = [NSFileHandle fileHandleForWritingAtPath:path];
-    }
-    [fh seekToEndOfFile];
-    [fh writeData:[[msg stringByAppendingString:@"\n"] dataUsingEncoding:NSUTF8StringEncoding]];
-    [fh closeFile];
-    }
-    NSLog(@"%@", msg);
-}
-
 @interface SZRunner : NSObject
 + (void)run;
 @end
@@ -96,6 +52,5 @@ static void SZLog(NSString *msg) {
 @end
 
 __attribute__((constructor)) static void SZInit(void) {
-    [UIPasteboard generalPasteboard].string = @"[SZ4K60] ctor ran";
     [SZRunner performSelector:@selector(run) withObject:nil afterDelay:3.0];
 }
